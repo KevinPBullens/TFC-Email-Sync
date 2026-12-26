@@ -84,19 +84,26 @@ with the 137 old website mailing-list signups that had no member status.
 
 ## Scheduling
 
-There are two runs, so make two scheduled tasks:
+The sync runs twice a day, at **1:30 AM and 1:30 PM**. Each time, `Run scheduled sync.bat`
+updates Everyone and then Members. It closes by itself when it's done.
 
-| Task | Runs | Suggested schedule | Club Automation calls |
-|---|---|---|---|
-| `Run Everyone sync.bat` | Pulls everyone (~26,000 people) and updates Everyone | Daily at 2:00 AM | about 8 |
-| `Run Members sync.bat` | Pulls everyone and updates Members | Daily at 3:00 AM | about 8 |
+**To set it up**, sign in to this PC as **Check In** and double-click `Install schedule.bat`. It
+removes the old CC sync tasks and creates two new ones, "CC sync - 1:30 AM" and "CC sync - 1:30 PM".
+It needs no password.
 
-For each: Task Scheduler → Create Basic Task → name it (e.g. "CC sync - Everyone") → Daily, pick
-the time → Start a program → browse to the .bat file → in "Start in", enter this folder's path →
-Finish. Then open the task's Properties and choose "Run whether user is logged on or not."
+- The tasks run only while Check In is signed in. A locked screen is fine. Signed out or
+  restarted without signing in means no run.
+- A black window titled "Constant Contact sync - scheduled" opens for a few minutes at each run.
+  Don't close it.
+- No phone alert at about 1:35 means the run didn't happen. Check that the PC is on and signed in.
+- To test right away, open a command prompt and run `schtasks /run /tn "CC sync - 1:30 PM"`.
 
-Keep the two at least an hour apart so they don't run at the same time. Avoid running them during
-busy hours: each is a full pull from Club Automation, and this PC also runs the turnstile.
+**Why not "Run whether user is logged on or not":** Check In has no password, and Windows refuses
+that option for accounts without one. Running the task as another account, such as IT, fails too:
+that account can't reach this folder or this account's Python.
+
+You can still double-click `Run Everyone sync.bat` or `Run Members sync.bat` to update one list by
+hand. Those windows stay open until you press a key.
 
 ## How it behaves
 
@@ -123,9 +130,9 @@ busy hours: each is a full pull from Club Automation, and this PC also runs the 
 Every sync run sends one alert to the **ntfy** phone app when it ends. It uses the same topic as
 the TFC watchdog, so a phone that gets watchdog alerts also gets these.
 
-- **"CC sync done: Everyone"** or **"CC sync done: Members"**: the run worked. The alert shows how
+- **"Email Sync done: Everyone"** or **"Email Sync done: Members"**: the run worked. The alert shows how
   many contacts were sent, how many were removed (Members only), and how many are on the list now.
-- **"CC sync FAILED: ..."**: the run stopped. The alert shows the reason. `sync_log.txt` has the details.
+- **"Email Sync FAILED: ..."**: the run stopped. The alert shows the reason. `sync_log.txt` has the details.
 - A **WARNING** line in a "done" alert means the Members run skipped removals (see "How it behaves").
 - Preview runs (`--preview`) send no alert.
 - If an alert can't be sent, the sync still finishes. The log says "Phone alert could not be sent".

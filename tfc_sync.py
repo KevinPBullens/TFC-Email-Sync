@@ -645,10 +645,10 @@ def main():
     if not args.preview:
         minutes = max(1, round((time.time() - started) / 60))
         if reason is None:
-            send_alert(f"CC sync done: {name}",
+            send_alert(f"Email Sync done: {name}",
                        "\n".join(SUMMARY + [f"Took about {minutes} min."]), failed=False)
         else:
-            send_alert(f"CC sync FAILED: {name}",
+            send_alert(f"Email Sync FAILED: {name}",
                        f"{reason}\nDetails are in sync_log.txt.", failed=True)
     return 0 if reason is None else 1
 
